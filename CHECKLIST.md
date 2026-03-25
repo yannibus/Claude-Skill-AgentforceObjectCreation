@@ -85,7 +85,7 @@
 
 **CRITICAL:** Use correct format to avoid deployment errors!
 
-**Reference:** `~/.claude/skills/sf-ai-agentforce/references/prompt-templates.md`
+**Reference:** `./references/prompt-templates.md`
 
 **Correct Format:**
 - ✅ File Extension: `[TemplateName].genAiPromptTemplate-meta.xml`

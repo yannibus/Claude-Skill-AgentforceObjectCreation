@@ -229,7 +229,7 @@ Claude: [NOW proceed to Phase 1 - Generate PromptTemplate]
 
 **🔴 CRITICAL - GenAiPromptTemplate Format 🔴**
 
-**Reference Documentation:** `~/.claude/skills/sf-ai-agentforce/references/prompt-templates.md`
+**Reference Documentation:** `./references/prompt-templates.md`
 **ALWAYS read this file FIRST** before generating GenAiPromptTemplate metadata!
 
 **Correct Format:**
