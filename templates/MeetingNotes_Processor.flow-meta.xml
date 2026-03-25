@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <description>Process meeting notes using Apex parser to create Tasks, Events, Opportunities, and OpportunityLineItems. PromptTemplate action must be added manually in Flow Builder before the Apex action.</description>
+    <label>Meeting Notes Processor</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+
+    <!-- ACTION CALLS -->
+    <actionCalls>
+        <name>Call_Apex_Parser</name>
+        <label>Call Apex Parser</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <actionName>MeetingNotesParser</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Loop_Tasks</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>jsonData</name>
+            <value>
+                <elementReference>jsonResponse</elementReference>
+            </value>
+        </inputParameters>
+        <outputParameters>
+            <assignToReference>tasksList</assignToReference>
+            <name>tasks</name>
+        </outputParameters>
+        <outputParameters>
+            <assignToReference>eventsList</assignToReference>
+            <name>events</name>
+        </outputParameters>
+        <outputParameters>
+            <assignToReference>opportunitiesList</assignToReference>
+            <name>opportunities</name>
+        </outputParameters>
+        <outputParameters>
+            <assignToReference>lineItemsList</assignToReference>
+            <name>opportunityLineItems</name>
+        </outputParameters>
+    </actionCalls>
+
+    <!-- ASSIGNMENTS -->
+    <assignments>
+        <name>Increment_Tasks</name>
+        <label>Increment Tasks Count</label>
+        <locationX>440</locationX>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>tasksCreated</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Tasks</targetReference>
+        </connector>
+    </assignments>
+
+    <assignments>
+        <name>Increment_Events</name>
+        <label>Increment Events Count</label>
+        <locationX>440</locationX>
+        <locationY>566</locationY>
+        <assignmentItems>
+            <assignToReference>eventsCreated</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Events</targetReference>
+        </connector>
+    </assignments>
+
+    <assignments>
+        <name>Increment_Opportunities</name>
+        <label>Increment Opportunities Count</label>
+        <locationX>440</locationX>
+        <locationY>782</locationY>
+        <assignmentItems>
+            <assignToReference>opportunitiesCreated</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Opportunities</targetReference>
+        </connector>
+    </assignments>
+
+    <assignments>
+        <name>Increment_Line_Items</name>
+        <label>Increment Line Items Count</label>
+        <locationX>440</locationX>
+        <locationY>998</locationY>
+        <assignmentItems>
+            <assignToReference>lineItemsCreated</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Line_Items</targetReference>
+        </connector>
+    </assignments>
+
+    <assignments>
+        <name>Build_Success_Message</name>
+        <label>Build Success Message</label>
+        <locationX>176</locationX>
+        <locationY>1106</locationY>
+        <assignmentItems>
+            <assignToReference>successMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Successfully created {!tasksCreated} Tasks, {!eventsCreated} Events, {!opportunitiesCreated} Opportunities, and {!lineItemsCreated} Line Items from meeting notes.</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+
+    <!-- LOOPS -->
+    <loops>
+        <name>Loop_Tasks</name>
+        <label>Loop Tasks</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <collectionReference>tasksList</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Create_Task</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Loop_Events</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+
+    <loops>
+        <name>Loop_Events</name>
+        <label>Loop Events</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <collectionReference>eventsList</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Create_Event</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Loop_Opportunities</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+
+    <loops>
+        <name>Loop_Opportunities</name>
+        <label>Loop Opportunities</label>
+        <locationX>176</locationX>
+        <locationY>674</locationY>
+        <collectionReference>opportunitiesList</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Create_Opportunity</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Loop_Line_Items</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+
+    <loops>
+        <name>Loop_Line_Items</name>
+        <label>Loop Line Items</label>
+        <locationX>176</locationX>
+        <locationY>890</locationY>
+        <collectionReference>lineItemsList</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Create_Line_Item</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Build_Success_Message</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+
+    <!-- RECORD CREATES -->
+    <recordCreates>
+        <name>Create_Task</name>
+        <label>Create Task</label>
+        <locationX>440</locationX>
+        <locationY>242</locationY>
+        <connector>
+            <targetReference>Increment_Tasks</targetReference>
+        </connector>
+        <inputReference>Loop_Tasks</inputReference>
+    </recordCreates>
+
+    <recordCreates>
+        <name>Create_Event</name>
+        <label>Create Event</label>
+        <locationX>440</locationX>
+        <locationY>458</locationY>
+        <connector>
+            <targetReference>Increment_Events</targetReference>
+        </connector>
+        <inputReference>Loop_Events</inputReference>
+    </recordCreates>
+
+    <recordCreates>
+        <name>Create_Opportunity</name>
+        <label>Create Opportunity</label>
+        <locationX>440</locationX>
+        <locationY>674</locationY>
+        <connector>
+            <targetReference>Increment_Opportunities</targetReference>
+        </connector>
+        <inputReference>Loop_Opportunities</inputReference>
+    </recordCreates>
+
+    <recordCreates>
+        <name>Create_Line_Item</name>
+        <label>Create Line Item</label>
+        <locationX>440</locationX>
+        <locationY>890</locationY>
+        <connector>
+            <targetReference>Increment_Line_Items</targetReference>
+        </connector>
+        <inputReference>Loop_Line_Items</inputReference>
+    </recordCreates>
+
+    <!-- START -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Call_Apex_Parser</targetReference>
+        </connector>
+    </start>
+
+    <status>Active</status>
+
+    <!-- INPUT VARIABLES -->
+    <variables>
+        <name>meetingNotes</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+
+    <!-- OUTPUT VARIABLES -->
+    <variables>
+        <name>tasksCreated</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+
+    <variables>
+        <name>eventsCreated</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+
+    <variables>
+        <name>opportunitiesCreated</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+
+    <variables>
+        <name>lineItemsCreated</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+
+    <variables>
+        <name>successMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+
+    <!-- INTERNAL VARIABLES -->
+    <variables>
+        <name>jsonResponse</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+
+    <variables>
+        <name>tasksList</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+
+    <variables>
+        <name>eventsList</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Event</objectType>
+    </variables>
+
+    <variables>
+        <name>opportunitiesList</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Opportunity</objectType>
+    </variables>
+
+    <variables>
+        <name>lineItemsList</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>OpportunityLineItem</objectType>
+    </variables>
+</Flow>

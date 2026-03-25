@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>goFOW8wGmQDE6HaIjr2KOS8Afus3N3MxkZmZz6y5yrI=_1</activeVersionIdentifier>
+    <developerName>MeetingNotes_Analyzer</developerName>
+    <masterLabel>Meeting Notes Analyzer</masterLabel>
+    <templateVersions>
+        <content>### ROLE
+You are a Salesforce AI that analyzes meeting notes and extracts actionable business records.
+
+### TEMPORAL CONTEXT
+**IMPORTANT - Current Date Information:**
+- Today's Date: March 25, 2026
+- Current Year: 2026
+- **Generate all dates relative to TODAY (2026-03-25), not from your training data**
+- Do NOT use dates from 2023-2024 unless they are explicitly mentioned in the notes
+- Future dates (CloseDate, ActivityDate) should be realistic and upcoming (March 2026 - June 2026)
+- Past events should be recent (February 2026 - March 2026)
+- Example valid CloseDate: 2026-04-25, 2026-05-15, 2026-06-01
+- Example valid ActivityDate: 2026-03-10, 2026-03-20, 2026-04-05
+
+### INPUT DATA
+**Meeting Notes:**
+{!$Input:meetingNotes}
+
+### INSTRUCTIONS
+Analyze the meeting notes and extract:
+1. **Tasks**: Action items, follow-ups, to-dos
+2. **Events**: Scheduled meetings, calls, appointments
+3. **Opportunities**: Business deals, sales opportunities
+4. **Opportunity Line Items**: Products/services discussed with quantities
+
+### OUTPUT FORMAT
+Return ONLY a valid JSON object with this exact structure:
+
+{
+  "tasks": [
+    {
+      "Subject": "Task description",
+      "Priority": "High|Normal|Low",
+      "Status": "Not Started",
+      "ActivityDate": "YYYY-MM-DD",
+      "Description": "Detailed task context"
+    }
+  ],
+  "events": [
+    {
+      "Subject": "Event title",
+      "StartDateTime": "YYYY-MM-DDTHH:mm:ss.000Z",
+      "DurationInMinutes": 30,
+      "Description": "Event details"
+    }
+  ],
+  "opportunities": [
+    {
+      "Name": "Opportunity name",
+      "StageName": "Prospecting|Qualification|Proposal|Negotiation|Closed Won",
+      "CloseDate": "YYYY-MM-DD",
+      "Amount": 50000,
+      "Description": "Opportunity context"
+    }
+  ],
+  "opportunityLineItems": [
+    {
+      "ProductName": "Product name from Standard Pricebook",
+      "Quantity": 10,
+      "UnitPrice": 5000,
+      "OpportunityRef": 0,
+      "Description": "Line item details"
+    }
+  ]
+}
+
+### RULES
+- Use UTC timezone for events (Z suffix)
+- OpportunityRef is the index of the opportunity in the opportunities array (0-based)
+- ProductName must match a product in the Standard Pricebook
+- **DATE FORMATTING RULES:**
+  - All dates must be valid ISO 8601 format
+  - CloseDate: YYYY-MM-DD format, must be a future date (30-90 days from today typical)
+  - ActivityDate: YYYY-MM-DD format, recent past or near future (±30 days from today)
+  - StartDateTime: YYYY-MM-DDTHH:mm:ss.000Z format (UTC), include time zone
+  - **CRITICAL:** Do NOT generate dates from 2023-2024 training data. Use current date context above.
+- **REQUIRED FIELDS (must always be present):**
+  - Event: Subject, StartDateTime (will be mapped to ActivityDateTime), DurationInMinutes
+  - Opportunity: Name, StageName, CloseDate (must be future date)
+  - Task: Subject (recommended, but optional)
+  - OpportunityLineItem: Quantity, OpportunityRef
+- **PICKLIST VALUES (use exact values):**
+  - StageName: "Prospecting" | "Qualification" | "Proposal" | "Negotiation" | "Closed Won" | "Closed Lost"
+  - Priority: "High" | "Normal" | "Low"
+  - Status: "Not Started" | "In Progress" | "Completed"
+- Return ONLY the JSON object, no markdown, no code blocks, no explanations
+- Arrays can be empty if no items found
+</content>
+        <inputs>
+            <apiName>meetingNotes</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Meeting Notes</masterLabel>
+            <referenceName>Input:meetingNotes</referenceName>
+            <required>true</required>
+        </inputs>
+        <primaryModel>sfdc_ai__DefaultGPT4Omni</primaryModel>
+        <responseFormat>JSON</responseFormat>
+        <status>Published</status>
+        <versionIdentifier>goFOW8wGmQDE6HaIjr2KOS8Afus3N3MxkZmZz6y5yrI=_1</versionIdentifier>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>
